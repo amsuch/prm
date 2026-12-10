@@ -92,9 +92,22 @@ function normalizeLinkedInUrl(value: string): string {
   return value;
 }
 
+/** Starting values for a new contact, e.g. handed over from Quick Add. */
+export type ContactFormPrefill = {
+  first_name?: string;
+  last_name?: string;
+  company?: string;
+  job_title?: string;
+  email?: string;
+  phone?: string;
+  notes?: string;
+  linkedin?: string;
+};
+
 type ContactFormProps = {
   existingContact?: ContactFull | null;
   mode: "create" | "edit";
+  prefill?: ContactFormPrefill;
 };
 
 type EmailEntry = { id?: string; label: string; email: string; is_primary: boolean };
@@ -105,7 +118,7 @@ const EMAIL_LABELS = ["personal", "work", "other"];
 const PHONE_LABELS = ["mobile", "home", "work", "other"];
 const URL_LABELS = ["linkedin", "twitter", "website", "github", "other"];
 
-export function ContactForm({ existingContact, mode }: ContactFormProps) {
+export function ContactForm({ existingContact, mode, prefill }: ContactFormProps) {
   const router = useRouter();
   const { session } = useSession();
   const { definitions } = useCustomFieldDefinitions();
@@ -115,13 +128,13 @@ export function ContactForm({ existingContact, mode }: ContactFormProps) {
   const userId = session?.user?.id;
 
   // Basic info
-  const [firstName, setFirstName] = useState(existingContact?.first_name ?? "");
-  const [lastName, setLastName] = useState(existingContact?.last_name ?? "");
-  const [company, setCompany] = useState(existingContact?.company ?? "");
-  const [jobTitle, setJobTitle] = useState(existingContact?.job_title ?? "");
+  const [firstName, setFirstName] = useState(existingContact?.first_name ?? prefill?.first_name ?? "");
+  const [lastName, setLastName] = useState(existingContact?.last_name ?? prefill?.last_name ?? "");
+  const [company, setCompany] = useState(existingContact?.company ?? prefill?.company ?? "");
+  const [jobTitle, setJobTitle] = useState(existingContact?.job_title ?? prefill?.job_title ?? "");
   const [department, setDepartment] = useState(existingContact?.department ?? "");
   const [birthday, setBirthday] = useState(existingContact?.birthday ?? "");
-  const [notes, setNotes] = useState(existingContact?.notes ?? "");
+  const [notes, setNotes] = useState(existingContact?.notes ?? prefill?.notes ?? "");
 
   // Multi-value fields
   const [emails, setEmails] = useState<EmailEntry[]>(() => {
@@ -133,7 +146,7 @@ export function ContactForm({ existingContact, mode }: ContactFormProps) {
         is_primary: e.is_primary,
       }));
     }
-    return [{ label: "personal", email: "", is_primary: true }];
+    return [{ label: "personal", email: prefill?.email ?? "", is_primary: true }];
   });
 
   const [phones, setPhones] = useState<PhoneEntry[]>(() => {
@@ -145,7 +158,7 @@ export function ContactForm({ existingContact, mode }: ContactFormProps) {
         is_primary: p.is_primary,
       }));
     }
-    return [{ label: "mobile", phone: "", is_primary: true }];
+    return [{ label: "mobile", phone: prefill?.phone ?? "", is_primary: true }];
   });
 
   const [urls, setUrls] = useState<UrlEntry[]>(() => {
@@ -174,7 +187,7 @@ export function ContactForm({ existingContact, mode }: ContactFormProps) {
   });
 
   // LinkedIn enrichment
-  const [linkedInInput, setLinkedInInput] = useState("");
+  const [linkedInInput, setLinkedInInput] = useState(prefill?.linkedin ?? "");
   const [isEnriching, setIsEnriching] = useState(false);
   const [enrichError, setEnrichError] = useState<string | null>(null);
   const [enrichedFrom, setEnrichedFrom] = useState<string | null>(null);

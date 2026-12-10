@@ -7,17 +7,17 @@ import {
   ActivityIndicator,
 } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { SearchBar } from "@/components/SearchBar";
 import { EntityCard } from "@/components/EntityCard";
+import { QuickAddSheet } from "@/components/QuickAdd";
 import { useEntities } from "@/hooks/useEntities";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Colors } from "@/constants/colors";
 
 export default function EntitiesScreen() {
-  const router = useRouter();
   const [searchText, setSearchText] = useState("");
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
 
   const debouncedSearch = useDebounce(searchText, 300);
 
@@ -70,7 +70,7 @@ export default function EntitiesScreen() {
           Add places and organizations you frequent — restaurants, gyms, companies, clubs
         </Text>
         <Pressable
-          onPress={() => router.push("/entity/new" as never)}
+          onPress={() => setShowQuickAdd(true)}
           className="mt-5 flex-row items-center rounded-lg bg-indigo-600 px-4 py-2.5 active:bg-indigo-700 dark:bg-indigo-500 dark:active:bg-indigo-600"
         >
           <Ionicons name="add" size={18} color="white" />
@@ -114,7 +114,7 @@ export default function EntitiesScreen() {
 
       {/* FAB */}
       <Pressable
-        onPress={() => router.push("/entity/new" as never)}
+        onPress={() => setShowQuickAdd(true)}
         className="absolute bottom-6 right-5 h-14 w-14 items-center justify-center rounded-full bg-indigo-600 shadow-lg active:bg-indigo-700 dark:bg-indigo-500 dark:active:bg-indigo-600"
         style={{
           elevation: 8,
@@ -126,6 +126,13 @@ export default function EntitiesScreen() {
       >
         <Ionicons name="add" size={28} color="white" />
       </Pressable>
+
+      <QuickAddSheet
+        visible={showQuickAdd}
+        onClose={() => setShowQuickAdd(false)}
+        initialMode="place"
+        onAdded={refresh}
+      />
     </View>
   );
 }

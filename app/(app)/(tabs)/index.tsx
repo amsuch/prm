@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { View, Text, ScrollView, Pressable, RefreshControl } from "react-native";
 import Animated, { FadeInUp, FadeIn } from "react-native-reanimated";
 import { router } from "expo-router";
@@ -8,6 +9,7 @@ import { useCalendarSync } from "@/hooks/useCalendarSync";
 import { DashboardStats } from "@/components/DashboardStats";
 import { RecentActivity } from "@/components/RecentActivity";
 import { AnimatedPressable } from "@/components/AnimatedPressable";
+import { QuickAddSheet } from "@/components/QuickAdd";
 import { getInitials, formatDate } from "@/lib/utils";
 import { Colors } from "@/constants/colors";
 
@@ -17,6 +19,7 @@ export default function HomeScreen() {
     useDashboard();
   const { isConnected: calendarConnected, pendingSuggestionsCount } =
     useCalendarSync();
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
 
   const name =
     session?.user?.user_metadata?.full_name ||
@@ -43,12 +46,12 @@ export default function HomeScreen() {
         <Animated.View entering={FadeInUp.delay(100).duration(400).springify()} className="mt-6 flex-row gap-3">
           <AnimatedPressable
             scaleDown={0.95}
-            onPress={() => router.push("/(app)/contact/new")}
+            onPress={() => setShowQuickAdd(true)}
             className="flex-1 items-center rounded-xl bg-indigo-600 py-4 active:bg-indigo-700 dark:bg-indigo-500 dark:active:bg-indigo-600"
           >
-            <Ionicons name="person-add-outline" size={22} color="white" />
+            <Ionicons name="add-circle-outline" size={22} color="white" />
             <Text className="mt-1 text-sm font-medium text-white">
-              Add Contact
+              Quick Add
             </Text>
           </AnimatedPressable>
           <AnimatedPressable
@@ -168,6 +171,13 @@ export default function HomeScreen() {
           </Animated.View>
         )}
       </View>
+
+      <QuickAddSheet
+        visible={showQuickAdd}
+        onClose={() => setShowQuickAdd(false)}
+        initialMode="person"
+        onAdded={refetch}
+      />
     </ScrollView>
   );
 }

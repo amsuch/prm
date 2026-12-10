@@ -13,6 +13,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { FilterChips } from "@/components/FilterChips";
 import { ContactCard } from "@/components/ContactCard";
 import { AdvancedFilters } from "@/components/AdvancedFilters";
+import { QuickAddSheet } from "@/components/QuickAdd";
 import { useContacts, type FilterOption } from "@/hooks/useContacts";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Colors } from "@/constants/colors";
@@ -26,6 +27,7 @@ export default function ContactsScreen() {
   const [searchText, setSearchText] = useState("");
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
 
   const debouncedSearch = useDebounce(searchText, 300);
 
@@ -181,7 +183,7 @@ export default function ContactsScreen() {
         </Text>
         <View className="mt-5 flex-row gap-3">
           <Pressable
-            onPress={() => router.push("/contact/new")}
+            onPress={() => setShowQuickAdd(true)}
             className="flex-row items-center rounded-lg bg-indigo-600 px-4 py-2.5 active:bg-indigo-700 dark:bg-indigo-500 dark:active:bg-indigo-600"
           >
             <Ionicons name="add" size={18} color="white" />
@@ -281,7 +283,7 @@ export default function ContactsScreen() {
 
       {/* FAB */}
       <Pressable
-        onPress={() => router.push("/contact/new")}
+        onPress={() => setShowQuickAdd(true)}
         className="absolute bottom-6 right-5 h-14 w-14 items-center justify-center rounded-full bg-indigo-600 shadow-lg active:bg-indigo-700 dark:bg-indigo-500 dark:active:bg-indigo-600"
         style={{
           elevation: 8,
@@ -293,6 +295,13 @@ export default function ContactsScreen() {
       >
         <Ionicons name="add" size={28} color="white" />
       </Pressable>
+
+      <QuickAddSheet
+        visible={showQuickAdd}
+        onClose={() => setShowQuickAdd(false)}
+        initialMode="person"
+        onAdded={refresh}
+      />
 
       {/* Advanced Filters Modal */}
       <AdvancedFilters

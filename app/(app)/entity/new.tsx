@@ -7,7 +7,7 @@ import {
   Pressable,
   ActivityIndicator,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSession } from "@/lib/auth/ctx";
 import { createEntity } from "@/lib/entities";
@@ -21,18 +21,28 @@ export default function NewEntityScreen() {
   const { session } = useSession();
   const userId = session?.user?.id;
   const { categories, isLoading: categoriesLoading } = useEntityCategories();
+  // Optional prefill, e.g. from Quick Add's "More fields"
+  const prefill = useLocalSearchParams<{
+    name?: string;
+    category?: string;
+    address?: string;
+    phone?: string;
+    website?: string;
+    notes?: string;
+    maps?: string;
+  }>();
 
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  const [address, setAddress] = useState("");
-  const [phone, setPhone] = useState("");
-  const [website, setWebsite] = useState("");
-  const [notes, setNotes] = useState("");
+  const [name, setName] = useState(prefill.name ?? "");
+  const [category, setCategory] = useState(prefill.category ?? "");
+  const [address, setAddress] = useState(prefill.address ?? "");
+  const [phone, setPhone] = useState(prefill.phone ?? "");
+  const [website, setWebsite] = useState(prefill.website ?? "");
+  const [notes, setNotes] = useState(prefill.notes ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Google Maps link
-  const [mapsLink, setMapsLink] = useState("");
+  const [mapsLink, setMapsLink] = useState(prefill.maps ?? "");
   const [isParsingMap, setIsParsingMap] = useState(false);
   const [mapsError, setMapsError] = useState<string | null>(null);
 

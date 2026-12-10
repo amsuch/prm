@@ -12,11 +12,10 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSession } from "@/lib/auth/ctx";
 import { EntityPersonCard } from "@/components/EntityPersonCard";
-import { AddPersonModal } from "@/components/AddPersonModal";
+import { QuickAddSheet } from "@/components/QuickAdd";
 import { useEntity } from "@/hooks/useEntity";
 import type { EntityPerson } from "@/hooks/useEntity";
 import {
-  addPersonToEntity,
   removePersonFromEntity,
   promotePersonToContact,
   deleteEntity,
@@ -49,17 +48,6 @@ export default function EntityDetailScreen() {
   const { entity, people, isLoading, error, refresh } = useEntity(id);
   const [showAddPerson, setShowAddPerson] = useState(false);
   const [promotingId, setPromotingId] = useState<string | null>(null);
-
-  const handleAddPerson = async (data: {
-    first_name: string;
-    last_name?: string;
-    role?: string;
-    notes?: string;
-  }) => {
-    if (!id || !userId) return;
-    await addPersonToEntity(id, userId, data);
-    await refresh();
-  };
 
   const handlePromote = async (person: EntityPerson) => {
     if (!entity || !userId) return;
@@ -128,7 +116,8 @@ export default function EntityDetailScreen() {
     );
   };
 
-  if (isLoading) {
+  // Full-page spinner only on first load; refreshes keep the page (and any open sheet) mounted.
+  if (isLoading && !entity) {
     return (
       <View className="flex-1 items-center justify-center bg-stone-50 dark:bg-stone-950">
         <ActivityIndicator size="large" color={Colors.brand[600]} />
@@ -321,12 +310,15 @@ export default function EntityDetailScreen() {
         </Pressable>
       </View>
 
-      {/* Add Person Modal */}
-      <AddPersonModal
-        visible={showAddPerson}
-        onClose={() => setShowAddPerson(false)}
-        onSave={handleAddPerson}
-      />
+      {/* Add people: one per line, e.g. "Sarah, waitress" */}
+      {entity && (
+        <QuickAddSheet
+          visible={showAddPerson}
+          onClose={() => setShowAddPerson(false)}
+          place={{ id: entity.id, name: entity.name }}
+          onAdded={refresh}
+        />
+      )}
     </View>
   );
 }
